@@ -1,0 +1,12 @@
+prices:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('PGHOST') }}"
+      port: 5432
+      user: "{{ env_var('PGUSER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: postgres
+      schema: ods
+      threads: 1
