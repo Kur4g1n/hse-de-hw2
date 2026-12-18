@@ -1,0 +1,125 @@
+select (select count(*) from raw.prices) as raw,
+       (select count(*) from ods.events) as events,
+       count(*) as versions, count(distinct (sku, valid_from)) as keys,
+       count(*) filter (where is_current) as current
+from ods.history;
+select * from ods.history where sku = 'tea' and valid_from < '2026-02-01' order by valid_from;
+
+first: 60 events
+Validated 60 events
+Inserted 60 events
+16:56:06  1 of 3 OK created sql view model ods.events .................................... [CREATE VIEW in 0.04s]
+16:56:06  2 of 3 OK created sql incremental model ods.history ............................ [SELECT 60 in 0.03s]
+16:56:06  3 of 3 PASS valid_history ...................................................... [PASS in 0.02s]
+16:56:06  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 TOTAL=3
+[2026-12-18T16:56:06.644+0000] {dagrun.py:905} INFO - DagRun Finished: dag_id=prices, execution_date=2026-12-18 16:56:03.162589+00:00, run_id=manual__2026-12-18T16:56:03.162589+00:00, run_start_date=2026-12-18 16:56:03.162589+00:00, run_end_date=2026-12-18 16:56:06.644599+00:00, run_duration=3.48201, state=success
+ raw | events | versions | keys | current
+-----+--------+----------+------+---------
+  60 |     60 |       60 |   60 |      60
+(1 row)
+
+ sku | price | valid_from | valid_to | is_current
+-----+-------+------------+----------+------------
+ tea |   100 | 2026-01-01 |          | t
+(1 row)
+
+second: 584 events
+Validated 584 events
+Inserted 584 events
+16:56:16  1 of 3 OK created sql view model ods.events .................................... [CREATE VIEW in 0.04s]
+16:56:16  2 of 3 OK created sql incremental model ods.history ............................ [INSERT 0 597 in 0.05s]
+16:56:16  3 of 3 PASS valid_history ...................................................... [PASS in 0.02s]
+16:56:16  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 TOTAL=3
+[2026-12-18T16:56:16.473+0000] {dagrun.py:905} INFO - DagRun Finished: dag_id=prices, execution_date=2026-12-18 16:56:13.375363+00:00, run_id=manual__2026-12-18T16:56:13.375363+00:00, run_start_date=2026-12-18 16:56:13.375363+00:00, run_end_date=2026-12-18 16:56:16.472988+00:00, run_duration=3.097625, state=success
+ raw | events | versions | keys | current
+-----+--------+----------+------+---------
+ 644 |    644 |      597 |  597 |      60
+(1 row)
+
+ sku | price | valid_from |  valid_to  | is_current
+-----+-------+------------+------------+------------
+ tea |   100 | 2026-01-01 | 2026-01-10 | f
+ tea |   120 | 2026-01-10 | 2026-02-16 | f
+(2 rows)
+
+second: 584 events
+Validated 584 events
+Inserted 0 events
+16:56:26  1 of 3 OK created sql view model ods.events .................................... [CREATE VIEW in 0.04s]
+16:56:26  2 of 3 OK created sql incremental model ods.history ............................ [INSERT 0 597 in 0.06s]
+16:56:26  3 of 3 PASS valid_history ...................................................... [PASS in 0.02s]
+16:56:26  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 TOTAL=3
+[2026-12-18T16:56:26.901+0000] {dagrun.py:905} INFO - DagRun Finished: dag_id=prices, execution_date=2026-12-18 16:56:23.497126+00:00, run_id=manual__2026-12-18T16:56:23.497126+00:00, run_start_date=2026-12-18 16:56:23.497126+00:00, run_end_date=2026-12-18 16:56:26.901183+00:00, run_duration=3.404057, state=success
+ raw | events | versions | keys | current
+-----+--------+----------+------+---------
+ 644 |    644 |      597 |  597 |      60
+(1 row)
+
+ sku | price | valid_from |  valid_to  | is_current
+-----+-------+------------+------------+------------
+ tea |   100 | 2026-01-01 | 2026-01-10 | f
+ tea |   120 | 2026-01-10 | 2026-02-16 | f
+(2 rows)
+
+late: 19 events
+Validated 19 events
+Inserted 19 events
+16:56:36  1 of 3 OK created sql view model ods.events .................................... [CREATE VIEW in 0.05s]
+16:56:36  2 of 3 OK created sql incremental model ods.history ............................ [INSERT 0 200 in 0.05s]
+16:56:36  3 of 3 PASS valid_history ...................................................... [PASS in 0.02s]
+16:56:36  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 TOTAL=3
+[2026-12-18T16:56:37.169+0000] {dagrun.py:905} INFO - DagRun Finished: dag_id=prices, execution_date=2026-12-18 16:56:33.932497+00:00, run_id=manual__2026-12-18T16:56:33.932497+00:00, run_start_date=2026-12-18 16:56:33.932497+00:00, run_end_date=2026-12-18 16:56:37.169078+00:00, run_duration=3.236581, state=success
+ raw | events | versions | keys | current
+-----+--------+----------+------+---------
+ 663 |    663 |      634 |  634 |      60
+(1 row)
+
+ sku | price | valid_from |  valid_to  | is_current
+-----+-------+------------+------------+------------
+ tea |   100 | 2026-01-01 | 2026-01-05 | f
+ tea |   110 | 2026-01-05 | 2026-01-10 | f
+ tea |   120 | 2026-01-10 | 2026-02-16 | f
+(3 rows)
+
+bad: 1 events
+airflow.exceptions.AirflowFailException: Invalid price: -5
+[2026-12-18T16:56:44.305+0000] {taskinstance.py:1226} INFO - Immediate failure requested. Marking task as FAILED. dag_id=prices, task_id=validate, run_id=manual__2026-12-18T16:56:43.960154+00:00, execution_date=20261218T165643, start_date=, end_date=20261218T165644
+[2026-12-18T16:56:45.352+0000] {dagrun.py:905} INFO - DagRun Finished: dag_id=prices, execution_date=2026-12-18 16:56:43.960154+00:00, run_id=manual__2026-12-18T16:56:43.960154+00:00, run_start_date=2026-12-18 16:56:43.960154+00:00, run_end_date=2026-12-18 16:56:45.352570+00:00, run_duration=1.392416, state=failed
+ raw | events | versions | keys | current
+-----+--------+----------+------+---------
+ 663 |    663 |      634 |  634 |      60
+(1 row)
+
+ sku | price | valid_from |  valid_to  | is_current
+-----+-------+------------+------------+------------
+ tea |   100 | 2026-01-01 | 2026-01-05 | f
+ tea |   110 | 2026-01-05 | 2026-01-10 | f
+ tea |   120 | 2026-01-10 | 2026-02-16 | f
+(3 rows)
+
+select category, count(distinct sku) as products, count(*) as events,
+       min(valid_from) as first_day, max(valid_from) as last_event,
+       count(*) filter (where batch = 'late') as late
+from ods.events group by category order by category;
+
+select sku, price, valid_from, valid_to
+from ods.history where sku = 'tea' and valid_from < '2026-03-01' order by valid_from;
+
+  category  | products | events | first_day  | last_event | late
+------------+----------+--------+------------+------------+------
+ coffee     |       10 |    118 | 2026-01-01 | 2026-06-19 |    3
+ fruit      |       10 |    104 | 2026-01-01 | 2026-06-22 |    3
+ icecream   |       10 |    108 | 2026-01-01 | 2026-06-22 |    3
+ milk       |       10 |    113 | 2026-01-01 | 2026-06-30 |    3
+ tea        |       10 |    108 | 2026-01-01 | 2026-06-22 |    4
+ vegetables |       10 |    112 | 2026-01-01 | 2026-06-23 |    3
+(6 rows)
+
+ sku | price | valid_from |  valid_to
+-----+-------+------------+------------
+ tea |   100 | 2026-01-01 | 2026-01-05
+ tea |   110 | 2026-01-05 | 2026-01-10
+ tea |   120 | 2026-01-10 | 2026-02-16
+ tea |    78 | 2026-02-16 | 2026-02-24
+ tea |   120 | 2026-02-24 | 2026-03-06
+(5 rows)
