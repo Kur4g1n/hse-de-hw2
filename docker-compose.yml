@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 2s
+      retries: 20
+
+  airflow:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      _AIRFLOW_DB_MIGRATE: "true"
+      DBT_PROFILES_DIR: /opt/airflow/dbt
+      DBT_STATIC_PARSER: "false"
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - ./sample_data:/opt/airflow/sample_data:ro
+      - ./dbt:/opt/airflow/dbt:ro
+    command: standalone
+
+volumes:
+  pgdata:
